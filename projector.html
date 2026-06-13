@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Live Draw Screen — Comtech 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600&family=Dancing+Script:wght@600;700&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:#07091e;--navy-mid:#0d1235;
+  --crimson:#7a1520;--crimson-bright:#a01e2a;--crimson-deep:#4e0d15;
+  --gold:#c9a227;--gold-bright:#e8c34a;--gold-pale:#f5e2a0;
+  --parchment:#f0e2c0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;}
+body{
+  font-family:'Cormorant Garamond',serif;
+  background:var(--navy); color:var(--parchment);
+  display:flex;flex-direction:column;
+}
+
+/* ── BG ── */
+.bg-full{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 5%, rgba(120,70,10,0.2) 0%,transparent 55%),
+    radial-gradient(ellipse 70% 60% at 90% 95%, rgba(122,21,32,0.18) 0%,transparent 55%),
+    radial-gradient(ellipse 100% 100% at 50% 50%,#07091e 0%,#0a0d28 60%,#0d1235 100%);
+}
+.map-grid{
+  position:fixed;inset:0;z-index:0;opacity:0.05;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(201,162,39,.5) 0,transparent 1px,transparent 80px),
+    repeating-linear-gradient(90deg,rgba(201,162,39,.5) 0,transparent 1px,transparent 80px);
+}
+.stars-proj{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.star-p{position:absolute;border-radius:50%;background:rgba(245,226,160,.7);animation:twinkle var(--d,3s) ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(1);}50%{opacity:.9;transform:scale(1.5);}}
+
+/* ── AIRPLANE ── */
+.plane-top{
+  position:fixed;z-index:2;pointer-events:none;
+  font-size:2.5rem;
+  animation:flyAcross 15s linear infinite;
+  filter:drop-shadow(0 0 15px rgba(201,162,39,.8));
+}
+@keyframes flyAcross{0%{left:-5%;top:10%;transform:rotate(15deg);}100%{left:105%;top:8%;transform:rotate(10deg);}}
+
+/* ── LAYOUT ── */
+.proj-wrap{
+  position:relative;z-index:1;
+  height:100vh;display:flex;flex-direction:column;
+  padding:2.5vw 4vw;
+}
+
+/* ── TOP HEADER ── */
+.proj-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:2vh;flex-shrink:0;
+}
+.proj-logo-area{display:flex;flex-direction:column;}
+.proj-brand{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(2rem,4vw,4.5rem);
+  color:var(--gold-bright);
+  text-shadow:0 0 40px rgba(201,162,39,.5),0 4px 20px rgba(0,0,0,.8);
+  line-height:1;
+}
+.proj-sub{
+  font-family:'Oswald',sans-serif;font-size:clamp(0.5rem,1vw,0.9rem);
+  letter-spacing:.35em;text-transform:uppercase;color:rgba(201,162,39,.5);
+  margin-top:.2rem;
+}
+.proj-globe{
+  font-size:clamp(2.5rem,5vw,5rem);
+  animation:rotateGlobe 8s linear infinite;
+  filter:drop-shadow(0 0 20px rgba(201,162,39,.4));
+}
+@keyframes rotateGlobe{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.proj-clock{
+  font-family:'Oswald',sans-serif;font-size:clamp(1rem,2vw,2rem);
+  letter-spacing:.2em;color:var(--gold);text-align:right;
+}
+.proj-date{font-size:clamp(.5rem,1vw,.85rem);color:rgba(201,162,39,.5);letter-spacing:.15em;margin-top:.2rem;}
+
+/* ── DIVIDER ── */
+.gold-line{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--crimson),var(--gold),transparent);
+  margin-bottom:2vh;flex-shrink:0;
+  opacity:.5;
+}
+
+/* ── MAIN STAGE ── */
+.stage{flex:1;display:flex;gap:3vw;min-height:0;}
+
+/* ── PRIZE BOARD (left) ── */
+.prize-board{
+  width:clamp(200px,28vw,340px);flex-shrink:0;
+  display:flex;flex-direction:column;gap:.8rem;
+}
+.board-title{
+  font-family:'Oswald',sans-serif;font-size:clamp(.6rem,1.2vw,1rem);
+  letter-spacing:.35em;text-transform:uppercase;color:var(--gold);
+  border-bottom:1px solid rgba(201,162,39,.2);
+  padding-bottom:.5rem;margin-bottom:.2rem;
+}
+.prize-row{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(201,162,39,.15);
+  border-radius:3px;padding:.7rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:all .3s;
+}
+.prize-row.active{
+  border-color:var(--gold);background:rgba(201,162,39,.08);
+  box-shadow:0 0 20px rgba(201,162,39,.15);
+}
+.prize-row.completed{
+  border-color:rgba(20,100,40,.4);background:rgba(20,100,40,.06);
+}
+.prize-name{font-family:'Playfair Display',serif;font-size:clamp(.7rem,1.3vw,1rem);font-style:italic;font-weight:700;}
+.prize-row.active .prize-name{color:var(--gold-bright);}
+.prize-row.completed .prize-name{color:#4ade80;}
+.prize-status{font-family:'Oswald',sans-serif;font-size:clamp(.45rem,.8vw,.7rem);letter-spacing:.2em;text-transform:uppercase;}
+.prize-row.active .prize-status{color:var(--gold);}
+.prize-row.completed .prize-status{color:#4ade80;}
+.prize-row .prize-status.pending{color:rgba(240,226,192,.3);}
+.prize-qty-bar{display:flex;gap:3px;margin-top:.3rem;}
+.qty-dot{width:8px;height:8px;border-radius:50%;background:rgba(240,226,192,.15);border:1px solid rgba(240,226,192,.2);}
+.qty-dot.filled{background:var(--gold);border-color:var(--gold);box-shadow:0 0 6px rgba(201,162,39,.5);}
+.qty-dot.won{background:#4ade80;border-color:#4ade80;}
+
+/* ── CENTRE DRAW AREA ── */
+.draw-centre{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;min-width:0;
+}
+
+/* ── IDLE STATE ── */
+.idle-state{}
+.idle-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.5rem,4vw,4rem);font-style:italic;font-weight:900;
+  color:var(--gold-pale);
+  text-shadow:0 0 60px rgba(201,162,39,.3),0 4px 20px rgba(0,0,0,.8);
+  line-height:1.1;
+}
+.idle-sub{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(.8rem,1.8vw,1.5rem);
+  color:rgba(240,226,192,.4);margin-top:1rem;
+}
+.boarding-icon{
+  font-size:clamp(3rem,8vw,7rem);margin-bottom:1.5rem;
+  animation:float 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 30px rgba(201,162,39,.3));
+}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+
+/* ── DRAWING STATE ── */
+.drawing-state{display:none;}
+.drawing-globe{font-size:clamp(4rem,10vw,9rem);animation:spinFast 0.4s linear infinite;display:block;}
+@keyframes spinFast{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.drawing-label{
+  font-family:'Oswald',sans-serif;font-size:clamp(.8rem,2vw,1.5rem);
+  letter-spacing:.4em;text-transform:uppercase;color:var(--gold);
+  margin-top:1.5rem;
+  animation:blink 0.6s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.flap-board{
+  display:flex;gap:.3rem;margin:1rem auto 0;flex-wrap:wrap;justify-content:center;
+}
+.flap-char{
+  background:rgba(201,162,39,.15);border:1px solid rgba(201,162,39,.3);
+  border-radius:3px;width:clamp(30px,4vw,55px);height:clamp(40px,6vw,75px);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Oswald',sans-serif;font-size:clamp(1rem,2.5vw,2.5rem);
+  font-weight:600;color:var(--gold-bright);
+  animation:flapAnim .15s ease infinite;
+  overflow:hidden;
+}
+@keyframes flapAnim{0%{transform:scaleY(1);}50%{transform:scaleY(0.1);}100%{transform:scaleY(1);}}
+
+/* ── WINNER STATE ── */
+.winner-state{display:none;}
+.winner-burst{font-size:clamp(2rem,5vw,4rem);display:block;margin-bottom:1rem;animation:burst .5s ease both;}
+@keyframes burst{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.winner-prize-label{
+  font-family:'Oswald',sans-serif;font-size:clamp(.7rem,1.5vw,1.2rem);
+  letter-spacing:.4em;text-transform:uppercase;color:var(--gold);
+  margin-bottom:.8rem;
+}
+.winner-name-big{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,6vw,6rem);font-weight:900;font-style:italic;
+  color:var(--gold-bright);
+  text-shadow:0 0 60px rgba(201,162,39,.6),0 0 120px rgba(201,162,39,.3);
+  line-height:1;word-break:break-word;
+  animation:nameReveal .8s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes nameReveal{from{opacity:0;transform:scale(0.5);}to{opacity:1;transform:scale(1);}}
+.winner-prize-name{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:clamp(1rem,2.5vw,2rem);color:var(--parchment);
+  margin-top:.8rem;opacity:.8;
+}
+.winner-confetti-text{
+  font-family:'Oswald',sans-serif;font-size:clamp(.5rem,1.2vw,.9rem);
+  letter-spacing:.25em;text-transform:uppercase;
+  color:rgba(240,226,192,.4);margin-top:1.5rem;
+}
+
+/* ── RIGHT PANEL (winners log) ── */
+.winners-log{
+  width:clamp(160px,22vw,280px);flex-shrink:0;
+  display:flex;flex-direction:column;gap:.5rem;
+}
+.log-title{
+  font-family:'Oswald',sans-serif;font-size:clamp(.5rem,1vw,.8rem);
+  letter-spacing:.35em;text-transform:uppercase;color:var(--crimson-bright);
+  border-bottom:1px solid rgba(122,21,32,.3);
+  padding-bottom:.5rem;margin-bottom:.2rem;
+}
+.log-entry{
+  background:rgba(122,21,32,.06);border:1px solid rgba(122,21,32,.2);
+  border-radius:3px;padding:.5rem .7rem;
+  animation:slideIn .4s ease both;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.log-name{font-family:'Playfair Display',serif;font-size:clamp(.7rem,1.2vw,1rem);font-style:italic;font-weight:700;color:var(--gold-pale);}
+.log-prize{font-family:'Oswald',sans-serif;font-size:clamp(.45rem,.8vw,.65rem);letter-spacing:.15em;text-transform:uppercase;color:var(--crimson-bright);margin-top:.1rem;}
+
+/* ── BOTTOM BAR ── */
+.proj-footer{
+  flex-shrink:0;margin-top:2vh;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(201,162,39,.15);padding-top:1vh;
+}
+.footer-left{font-family:'Oswald',sans-serif;font-size:clamp(.4rem,.8vw,.7rem);letter-spacing:.25em;text-transform:uppercase;color:rgba(201,162,39,.35);}
+.footer-right{display:flex;gap:1.5rem;}
+.footer-stat{text-align:right;}
+.footer-val{font-family:'Playfair Display',serif;font-size:clamp(.8rem,1.5vw,1.4rem);font-weight:700;color:var(--gold);}
+.footer-lbl{font-family:'Oswald',sans-serif;font-size:clamp(.35rem,.6vw,.55rem);letter-spacing:.2em;text-transform:uppercase;color:rgba(201,162,39,.35);}
+
+/* ── CONFETTI ── */
+.confetti-piece{position:fixed;pointer-events:none;z-index:50;animation:confettiFall var(--cd,3s) ease-in forwards;}
+@keyframes confettiFall{0%{transform:translateY(-20px)rotate(0);opacity:1;}100%{transform:translateY(110vh)rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div class="bg-full"></div>
+<div class="map-grid"></div>
+<div class="stars-proj" id="stars-proj"></div>
+<div class="plane-top">✈</div>
+
+<div class="proj-wrap">
+  <!-- Header -->
+  <header class="proj-header">
+    <div class="proj-logo-area">
+      <div class="proj-brand">Annual Dinner Comtech</div>
+      <div class="proj-sub">Around The World</div>
+    </div>
+    <div class="proj-globe">🌍</div>
+    <div>
+      <div class="proj-clock" id="proj-clock">—</div>
+      <div class="proj-date">13 June 2026 · Tanjung Demong Beach Resort, Besut</div>
+    </div>
+  </header>
+  <div class="gold-line"></div>
+
+  <!-- Stage -->
+  <div class="stage">
+    <!-- Prize Board -->
+    <div class="prize-board">
+      <div class="board-title">✦ Departure Board</div>
+      <div id="prize-board-list"></div>
+    </div>
+
+    <!-- Centre Draw -->
+    <div class="draw-centre">
+      <!-- Idle -->
+      <div class="idle-state" id="state-idle">
+        <div class="boarding-icon">✈</div>
+        <div class="idle-title">Lucky Draw</div>
+        <div class="idle-title" style="color:var(--crimson-bright);">ADC 2026</div>
+       <!-- <div class="idle-sub">Comtech Annual Dinner 2026</div> -->
+      </div>
+
+      <!-- Drawing -->
+      <div class="drawing-state" id="state-drawing">
+        <span class="drawing-globe">🌍</span>
+        <div class="drawing-label">Drawing Winner…</div>
+        <div class="flap-board" id="flap-board"></div>
+      </div>
+
+      <!-- Winner -->
+      <div class="winner-state" id="state-winner">
+        <span class="winner-burst">🎉🎊🎉</span>
+        <div class="winner-prize-label" id="w-prize-label">—</div>
+        <div class="winner-name-big" id="w-name">—</div>
+        <div class="winner-prize-name" id="w-prize-name">—</div>
+        <div class="winner-confetti-text">✦ Congratulations, World Traveller! ✦</div>
+      </div>
+    </div>
+
+    <!-- Winners Log -->
+    <div class="winners-log">
+      <div class="log-title">🏆 Champions</div>
+      <div id="winners-log-list"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="proj-footer">
+    <div class="footer-left">✦ Annual Dinner Comtech 2026 · UMT ✦</div>
+    <div class="footer-right">
+      <div class="footer-stat">
+        <div class="footer-val" id="f-eligible">—</div>
+        <div class="footer-lbl">Eligible</div>
+      </div>
+      <div class="footer-stat">
+        <div class="footer-val" id="f-winners">0</div>
+        <div class="footer-lbl">Winners</div>
+      </div>
+      <div class="footer-stat">
+        <div class="footer-val" id="f-total">—</div>
+        <div class="footer-lbl">Total</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ── STARS ──
+(function(){
+  const c=document.getElementById('stars-proj');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');s.className='star-p';
+    const sz=Math.random()*3+0.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;animation-delay:${(Math.random()*5).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ── CLOCK ──
+function updateClock(){
+  const now=new Date();
+  const t=now.toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('proj-clock').textContent=t;
+}
+setInterval(updateClock,1000);updateClock();
+
+// ── DATA ──
+let PRIZES = [];
+let winners=[];
+let totalGuests=120,eligibleGuests=120;
+
+function renderPrizeBoard(){
+  const el=document.getElementById('prize-board-list');
+  const sorted=[...PRIZES].sort((a,b)=>b.prizeLevel-a.prizeLevel);
+  el.innerHTML=sorted.map(p=>{
+    const completed=p.drawn>=p.quantity;
+    const active=!completed&&p.drawn>0;
+    const cls=completed?'completed':active?'active':'';
+    const dots=Array.from({length:p.quantity},(_,i)=>`<div class="qty-dot ${i<p.drawn?'won':''}"></div>`).join('');
+    return `<div class="prize-row ${cls}">
+      <div>
+        <div class="prize-name">${p.prizeName}</div>
+        <div class="prize-qty-bar">${dots}</div>
+      </div>
+      <div class="prize-status ${completed?'':'pending'}">${completed?'✓ Done':active?'In Progress':'Pending'}</div>
+    </div>`;
+  }).join('');
+}
+renderPrizeBoard();
+
+function renderWinnersLog(){
+  const el=document.getElementById('winners-log-list');
+  el.innerHTML=winners.slice(0,8).map(w=>`
+    <div class="log-entry">
+      <div class="log-name">${w.name}</div>
+      <div class="log-prize">${w.prize}</div>
+    </div>`).join('');
+  document.getElementById('f-winners').textContent=winners.length;
+}
+
+// ── STATE MACHINE ──
+function setState(state){
+  ['idle','drawing','winner'].forEach(s=>{
+    document.getElementById('state-'+s).style.display=s===state?'block':'none';
+  });
+}
+
+// ── FLAP BOARD ──
+function startFlapBoard(targetName){
+  const el=document.getElementById('flap-board');
+  el.innerHTML='';
+  const len=Math.min(targetName.length,14);
+  const chars=[];
+  for(let i=0;i<len;i++){
+    const d=document.createElement('div');
+    d.className='flap-char';
+    const c=targetName[i]||' ';
+    if(c===' '){d.style.width='1.5vw';d.style.background='transparent';d.style.border='none';}
+    d.textContent='?';
+    el.appendChild(d);chars.push({el:d,target:c});
+  }
+  let t=0;
+  const interval=setInterval(()=>{
+    chars.forEach(({el,target})=>{
+      const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      el.textContent=alpha[Math.floor(Math.random()*alpha.length)];
+    });
+    t+=100;
+    if(t>2000){
+      clearInterval(interval);
+      chars.forEach(({el,target})=>el.textContent=target.toUpperCase());
+    }
+  },80);
+}
+
+// ── WINNER CONFETTI ──
+function burstConfetti(){
+  const colors=['#c9a227','#e8c34a','#7a1520','#f0e2c0','#ffffff','#4ade80'];
+  for(let i=0;i<120;i++){
+    const p=document.createElement('div');p.className='confetti-piece';
+    const isRect=Math.random()>.4;
+    p.style.cssText=`
+      left:${Math.random()*100}%;top:-10px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${isRect?Math.random()*14+5:Math.random()*10+4}px;
+      height:${isRect?Math.random()*6+2:Math.random()*10+4}px;
+      border-radius:${isRect?'2px':'50%'};
+      --cd:${(Math.random()*2+2).toFixed(1)}s;
+      animation-delay:${(Math.random()*.5).toFixed(2)}s;
+    `;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),5000);
+  }
+}
+
+// ── LISTEN FOR PRIZES FROM ADMIN ──
+function checkForPrizes() {
+  
+  // --- PART 1: The code you already added for the prizes ---
+  const rawPrizes = localStorage.getItem('comtech_prizes');
+  if (rawPrizes) {
+    try {
+      const parsed = JSON.parse(rawPrizes);
+      // Only re-render if the prize data has actually changed to prevent flickering
+      if (JSON.stringify(PRIZES) !== JSON.stringify(parsed)) {
+        PRIZES = parsed;
+        renderPrizeBoard();
+      }
+    } catch(e) {
+      console.error("Error parsing prizes", e);
+    }
+  }
+  // (The prize block ends here)
+
+
+  // --- PART 2: The new stats code goes EXACTLY HERE ---
+  const rawStats = localStorage.getItem('comtech_stats');
+  if (rawStats) {
+    const stats = JSON.parse(rawStats);
+    eligibleGuests = stats.eligible; // Sync internal variable
+    document.getElementById('f-total').textContent = stats.total;
+    document.getElementById('f-eligible').textContent = stats.eligible;
+  }
+  
+} // <-- This is the final closing brace for the checkForPrizes() function
+
+// Check for prize updates every 1 second
+setInterval(checkForPrizes, 1000);
+checkForPrizes(); // Run once immediately on load
+
+
+// ── LISTEN FOR WINNER FROM ADMIN (localStorage) ──
+let lastTs = 0;
+let lastClearTs = 0;
+
+function checkForWinner() {
+  // Check for clear signal first
+  const clearRaw = localStorage.getItem('clear_winners');
+  if (clearRaw) {
+    const clearTs = parseInt(clearRaw);
+    if (clearTs > lastClearTs) {
+      lastClearTs = clearTs;
+      clearProjectorState();
+    }
+  }
+
+  // Then check for new winner
+  const raw = localStorage.getItem('latest_winner');
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    if (data.ts > lastTs) {
+      lastTs = data.ts;
+      triggerWinnerReveal(data.name, data.prize);
+    }
+  } catch(e) {}
+}
+
+function clearProjectorState() {
+  // Reset all prize drawn counts
+  PRIZES.forEach(p => { p.drawn = 0; });
+
+  // Clear winners log
+  winners = [];
+  renderWinnersLog();
+  renderPrizeBoard();
+
+  // Reset counters
+  eligibleGuests = parseInt(document.getElementById('f-total').textContent) || 0;
+  document.getElementById('f-eligible').textContent = eligibleGuests;
+  document.getElementById('f-winners').textContent = '0';
+
+  // Return to idle
+  setState('idle');
+}
+
+setInterval(checkForWinner, 1500);
+
+function triggerWinnerReveal(name,prize){
+  // Update prize drawn count
+  const p=PRIZES.find(pr=>pr.prizeName===prize);
+  if(p) p.drawn++;
+  renderPrizeBoard();
+
+  // Drawing animation
+  setState('drawing');
+  startFlapBoard(name);
+
+  setTimeout(()=>{
+    setState('winner');
+    document.getElementById('w-prize-label').textContent='✦ '+prize+' ✦';
+    document.getElementById('w-name').textContent=name.toUpperCase();
+    document.getElementById('w-prize-name').textContent='Around The World · Comtech 2026';
+
+    winners.unshift({name,prize});
+    renderWinnersLog();
+    burstConfetti();
+
+    if(eligibleGuests>0) eligibleGuests--;
+    document.getElementById('f-eligible').textContent=eligibleGuests;
+
+    // Back to idle after 12s
+    setTimeout(()=>setState('idle'),12000);
+  },3000);
+}
+
+
+
+setInterval(checkForWinner,1500);
+
+// Full-screen on click
+document.addEventListener('dblclick',()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+});
+</script>
+</body>
+</html>

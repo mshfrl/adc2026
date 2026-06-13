@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Comtech Annual Dinner 2026 — Around The World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Dancing+Script:wght@600;700&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy: #07091e;
+  --navy-mid: #0d1235;
+  --navy-light: #162050;
+  --crimson: #7a1520;
+  --crimson-bright: #a01e2a;
+  --crimson-deep: #4e0d15;
+  --gold: #c9a227;
+  --gold-bright: #e8c34a;
+  --gold-pale: #f5e2a0;
+  --parchment: #f0e2c0;
+  --parchment-dark: #d9c89a;
+  --cream: #fdf6e3;
+  --white: #ffffff;
+  --text-light: #f0e8d0;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Cormorant Garamond', serif;
+  background: var(--navy);
+  color: var(--text-light);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── STAR/MAP BACKGROUND ── */
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(100,60,10,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 90%, rgba(122,21,32,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #07091e 0%, #0a0d28 60%, #0d1235 100%);
+}
+.map-overlay {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.06;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(201,162,39,0.4) 0px, transparent 1px, transparent 40px),
+    repeating-linear-gradient(90deg, rgba(201,162,39,0.4) 0px, transparent 1px, transparent 40px);
+}
+.stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.star {
+  position: absolute; border-radius: 50%;
+  background: rgba(245,226,160,0.7);
+  animation: twinkle var(--d,3s) ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,100%{opacity:0.2;transform:scale(1);}
+  50%{opacity:0.9;transform:scale(1.4);}
+}
+
+/* ── AIRPLANE ROUTE ── */
+.plane-route { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+.plane-svg { position: absolute; }
+.route-path { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: drawRoute 8s ease forwards 1s; }
+@keyframes drawRoute { to { stroke-dashoffset: 0; } }
+.airplane-icon {
+  font-size: 1.4rem;
+  position: absolute;
+  animation: flyPlane 12s ease-in-out infinite 2s;
+  filter: drop-shadow(0 0 8px rgba(201,162,39,0.8));
+}
+@keyframes flyPlane {
+  0%{left:-5%;top:15%;transform:rotate(25deg);}
+  25%{left:25%;top:8%;transform:rotate(15deg);}
+  50%{left:55%;top:18%;transform:rotate(20deg);}
+  75%{left:80%;top:10%;transform:rotate(15deg);}
+  100%{left:105%;top:5%;transform:rotate(20deg);}
+}
+
+/* ── CONFETTI PARTICLES ── */
+.particle {
+  position: fixed; pointer-events: none; z-index: 0;
+  width: 8px; height: 8px;
+  animation: fall var(--fall-d, 6s) ease-in infinite;
+  animation-delay: var(--fall-delay, 0s);
+}
+@keyframes fall {
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+
+/* ── MAIN CONTENT ── */
+.container {
+  position: relative; z-index: 2;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem 1rem;
+}
+
+/* ── HEADER BADGE ── */
+.org-badge {
+  display: flex; align-items: center; gap: 1rem;
+  background: linear-gradient(135deg, rgba(201,162,39,0.15), rgba(201,162,39,0.05));
+  border: 1px solid rgba(201,162,39,0.3);
+  border-radius: 50px; padding: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(10px);
+  animation: fadeDown 0.8s ease forwards;
+}
+.org-badge span { font-family: 'Oswald', sans-serif; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-bright); box-shadow: 0 0 8px var(--gold-bright); }
+
+/* ── TITLE SECTION ── */
+.event-title-wrap {
+  text-align: center; margin-bottom: 2rem;
+  animation: fadeUp 0.9s ease 0.2s both;
+}
+.annual-dinner-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(0.6rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.4em; color: var(--gold);
+  text-transform: uppercase; margin-bottom: 0.5rem;
+  display: block;
+}
+.event-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  font-weight: 900; font-style: italic;
+  color: var(--gold-bright);
+  text-shadow: 0 0 40px rgba(201,162,39,0.5), 0 4px 20px rgba(0,0,0,0.8);
+  line-height: 1; margin-bottom: 0.3rem;
+}
+.comtech-script {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(2.5rem, 10vw, 5.5rem);
+  font-weight: 700;
+  color: var(--crimson-bright);
+  text-shadow: 0 0 30px rgba(160,30,42,0.6), 2px 2px 0 rgba(0,0,0,0.5);
+  line-height: 1; display: block;
+}
+.year-tag {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  letter-spacing: 0.3em; color: var(--gold-pale);
+  font-weight: 300; display: block; margin-top: -0.2rem;
+}
+
+/* ── THEME SUBTITLE ── */
+.theme-line {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+  font-style: italic; color: var(--parchment-dark);
+  letter-spacing: 0.1em; margin-bottom: 2.5rem;
+  animation: fadeUp 0.9s ease 0.4s both;
+}
+.theme-line span { color: var(--gold); }
+
+/* ── PARCHMENT CARD ── */
+.parchment-card {
+  background:
+    linear-gradient(135deg, #f0e2c0 0%, #e8d5a8 30%, #dcc68e 70%, #d4b87a 100%);
+  border-radius: 4px;
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 0 4px rgba(201,162,39,0.2),
+    0 0 0 8px rgba(122,21,32,0.15),
+    0 20px 60px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.5);
+  width: 100%; max-width: 500px;
+  padding: 2.5rem 2rem;
+  position: relative;
+  animation: fadeUp 1s ease 0.5s both;
+}
+.parchment-card::before {
+  content: '';
+  position: absolute; inset: 8px;
+  border: 1px dashed rgba(122,21,32,0.3);
+  border-radius: 2px; pointer-events: none;
+}
+/* Corner stamps */
+.parchment-card::after {
+  content: '✈';
+  position: absolute; top: 14px; right: 14px;
+  font-size: 1.2rem; color: rgba(122,21,32,0.3);
+  transform: rotate(45deg);
+}
+
+.card-header {
+  text-align: center; margin-bottom: 1.5rem;
+  border-bottom: 2px solid rgba(122,21,32,0.25);
+  padding-bottom: 1rem;
+}
+.welcome-traveller {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 700; font-style: italic;
+  color: var(--crimson-deep);
+  text-shadow: 1px 1px 0 rgba(201,162,39,0.3);
+}
+.passport-stamp {
+  display: inline-block;
+  border: 2px solid var(--crimson);
+  border-radius: 50%;
+  padding: 0.3rem 0.8rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.6rem; letter-spacing: 0.15em;
+  color: var(--crimson); text-transform: uppercase;
+  margin-top: 0.5rem; transform: rotate(-8deg);
+  opacity: 0.7;
+}
+
+/* ── FORM ── */
+.form-group { margin-bottom: 1.2rem; }
+.form-label {
+  display: block; margin-bottom: 0.4rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.7rem; letter-spacing: 0.2em;
+  color: var(--crimson-deep); text-transform: uppercase;
+}
+.form-input {
+  width: 100%;
+  background: rgba(255,255,255,0.5);
+  border: 1.5px solid rgba(122,21,32,0.35);
+  border-radius: 3px;
+  padding: 0.75rem 1rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem; color: #2a1a0a;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.form-input:focus {
+  border-color: var(--crimson);
+  background: rgba(255,255,255,0.7);
+  box-shadow: 0 0 0 3px rgba(122,21,32,0.12);
+}
+.form-input::placeholder { color: rgba(42,26,10,0.4); font-style: italic; }
+
+.checkin-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--crimson-deep) 0%, var(--crimson) 50%, var(--crimson-deep) 100%);
+  background-size: 200% 100%;
+  border: 1.5px solid var(--gold);
+  border-radius: 3px;
+  color: var(--gold-pale);
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.85rem; letter-spacing: 0.25em; text-transform: uppercase;
+  padding: 1rem 2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 0.5rem;
+  position: relative; overflow: hidden;
+}
+.checkin-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(201,162,39,0.15) 60%, transparent 80%);
+  transform: translateX(-100%);
+  transition: transform 0.5s ease;
+}
+.checkin-btn:hover::before { transform: translateX(100%); }
+.checkin-btn:hover {
+  background-position: right center;
+  box-shadow: 0 4px 20px rgba(122,21,32,0.5), 0 0 30px rgba(201,162,39,0.2);
+  transform: translateY(-1px);
+}
+.checkin-btn:active { transform: translateY(0); }
+
+.card-footer {
+  text-align: center; margin-top: 1.5rem;
+  font-size: 0.75rem; color: rgba(42,26,10,0.5);
+  font-style: italic;
+  border-top: 1px dashed rgba(122,21,32,0.2);
+  padding-top: 1rem;
+}
+
+/* ── BOARDING PASS ── */
+#boarding-pass { display: none; }
+.boarding-pass-wrap {
+  width: 100%; max-width: 520px;
+  animation: fadeUp 0.8s ease both;
+}
+.bp-card {
+  background: linear-gradient(135deg, #f0e2c0 0%, #e4d4a0 100%);
+  border-radius: 4px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 6px rgba(201,162,39,0.15);
+  overflow: hidden; position: relative;
+}
+.bp-header {
+  background: linear-gradient(135deg, var(--crimson-deep), var(--crimson));
+  padding: 1.2rem 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.bp-header-left { flex: 1; }
+.bp-airline {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.6rem; color: var(--gold-bright);
+  text-shadow: 0 0 20px rgba(201,162,39,0.5);
+}
+.bp-type {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.6rem; letter-spacing: 0.3em;
+  color: rgba(245,226,160,0.7); text-transform: uppercase;
+  margin-top: -0.2rem;
+}
+.bp-logo { font-size: 2.5rem; filter: drop-shadow(0 0 10px rgba(201,162,39,0.5)); }
+.bp-body { padding: 1.5rem; }
+.bp-row { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.bp-field { flex: 1; min-width: 140px; }
+.bp-label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.55rem; letter-spacing: 0.25em; text-transform: uppercase;
+  color: rgba(42,26,10,0.5); margin-bottom: 0.2rem;
+}
+.bp-value {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  font-weight: 700; color: var(--crimson-deep);
+  word-break: break-word;
+}
+.bp-divider {
+  border: none;
+  border-top: 2px dashed rgba(122,21,32,0.25);
+  margin: 1rem 0;
+  position: relative;
+}
+.bp-divider::before, .bp-divider::after {
+  content: '';
+  position: absolute; top: 50%;
+  transform: translateY(-50%);
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--navy-mid);
+}
+.bp-divider::before { left: -22px; }
+.bp-divider::after { right: -22px; }
+
+.bp-status-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.bp-badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border-radius: 3px; padding: 0.4rem 0.8rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+}
+.bp-badge.success {
+  background: rgba(20,100,40,0.15); border: 1px solid rgba(20,120,50,0.4);
+  color: #1a6e30;
+}
+.bp-badge.pending {
+  background: rgba(201,162,39,0.15); border: 1px solid rgba(201,162,39,0.4);
+  color: var(--gold);
+}
+.bp-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+.bp-badge.success .bp-badge-dot { background: #2a9e4a; }
+.bp-badge.pending .bp-badge-dot { background: var(--gold-bright); }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(0.8);} }
+
+.bp-barcode {
+  margin-top: 1rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+}
+.barcode-lines {
+  display: flex; gap: 2px; height: 40px; align-items: stretch;
+}
+.barcode-bar {
+  background: var(--crimson-deep);
+  border-radius: 1px;
+}
+.bp-barcode-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.55rem; letter-spacing: 0.2em;
+  color: rgba(42,26,10,0.5);
+}
+
+/* ── ALERTS ── */
+.alert {
+  width: 100%; max-width: 500px;
+  padding: 1rem 1.5rem;
+  border-radius: 4px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  animation: fadeUp 0.5s ease both;
+  display: none;
+}
+.alert.error {
+  background: rgba(122,21,32,0.2);
+  border: 1px solid rgba(122,21,32,0.5);
+  color: #f5c0c8;
+}
+.alert.info {
+  background: rgba(201,162,39,0.1);
+  border: 1px solid rgba(201,162,39,0.4);
+  color: var(--gold-pale);
+}
+
+/* ── LANDMARK DECORATIONS ── */
+.landmarks {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  overflow: hidden;
+}
+.landmark {
+  position: absolute; opacity: 0.07;
+  font-size: clamp(3rem, 8vw, 6rem);
+  filter: sepia(1) brightness(0.6);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-16px);} to{opacity:1;transform:translateY(0);} }
+@keyframes popIn { from{opacity:0;transform:scale(0.9);} to{opacity:1;transform:scale(1);} }
+
+/* ── LOADING ── */
+.loading-overlay {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(7,9,30,0.85); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; flex-direction: column; gap: 1rem;
+}
+.loading-overlay.show { display: flex; }
+.spinner {
+  width: 50px; height: 50px; border-radius: 50%;
+  border: 3px solid rgba(201,162,39,0.2);
+  border-top-color: var(--gold);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.75rem; letter-spacing: 0.3em;
+  color: var(--gold); text-transform: uppercase;
+}
+
+/* ── NAV LINKS ── */
+.nav-links {
+  position: fixed; top: 1rem; right: 1rem; z-index: 50;
+  display: flex; gap: 0.5rem;
+}
+.nav-link {
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); text-decoration: none;
+  background: rgba(201,162,39,0.1);
+  border: 1px solid rgba(201,162,39,0.3);
+  padding: 0.4rem 0.8rem; border-radius: 3px;
+  transition: all 0.2s ease;
+}
+.nav-link:hover { background: rgba(201,162,39,0.2); color: var(--gold-bright); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .container { padding: 1rem 0.75rem; }
+  .parchment-card { padding: 1.8rem 1.3rem; }
+  .bp-body { padding: 1rem; }
+  .nav-links { top: 0.5rem; right: 0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background Layers -->
+<div class="bg-layer"></div>
+<div class="map-overlay"></div>
+<div class="stars" id="stars"></div>
+
+<!-- Airplane -->
+<div class="plane-route">
+  <div class="airplane-icon">✈</div>
+</div>
+
+<!-- Landmark Decorations -->
+<div class="landmarks">
+  <div class="landmark" style="bottom:5%;left:2%;font-size:5rem;">🗽</div>
+  <div class="landmark" style="bottom:5%;right:3%;font-size:4.5rem;">🏛</div>
+  <div class="landmark" style="top:10%;left:5%;font-size:3.5rem;">🎈</div>
+  <div class="landmark" style="top:15%;right:6%;font-size:3rem;">⛩</div>
+  <div class="landmark" style="bottom:20%;left:50%;font-size:3rem;opacity:0.04;">🌍</div>
+</div>
+
+<!-- Confetti particles -->
+<div id="particles"></div>
+
+<!-- Nav -->
+<nav class="nav-links">
+  <a href="admin.html" class="nav-link">Admin</a>
+  <a href="projector.html" class="nav-link">Projector</a>
+</nav>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Boarding In Progress…</div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+  <div class="org-badge">
+    <div class="badge-dot"></div>
+    <span>ADC 2026</span>
+    <div class="badge-dot"></div>
+  </div>
+
+  <div class="event-title-wrap">
+   <!--- <span class="annual-dinner-label">✦ Annual Dinner ✦</span> -->
+    <div class="event-title">Annual Dinner</div>
+    <span class="comtech-script">Comtech</span>
+    <span class="year-tag">— 2026 —</span>
+  </div>
+
+  <p class="theme-line">Tanjung Demong Beach Resort, Besut &nbsp;·&nbsp; <span>13 June 2026</span> &nbsp;</p>
+
+  <div id="registration-section">
+    <div class="alert error" id="error-msg"></div>
+    <div class="parchment-card">
+      <div class="card-header">
+        <div class="welcome-traveller">Welcome, Traveller</div>
+        <div class="passport-stamp">✦ Passport Control ✦</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="fullname">Passenger Name</label>
+        <input class="form-input" type="text" id="fullname" placeholder="Enter your full name" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="studentid">Student / Staff ID <span style="opacity:0.5;font-style:italic;">(Optional)</span></label>
+        <input class="form-input" type="text" id="studentid" placeholder="e.g. S71234" autocomplete="off"/>
+      </div>
+
+      <button class="checkin-btn" onclick="checkIn()">
+        ✈&nbsp;&nbsp;Check In To The Journey
+      </button>
+
+      <!--
+      <div class="card-footer">
+        Present this QR at the event entrance &nbsp;·&nbsp; Comtech 2026
+      </div> -->
+    </div>
+  </div>
+
+  <!-- Boarding Pass -->
+  <div id="boarding-pass">
+    <div class="boarding-pass-wrap">
+      <div class="bp-card" id="bp-card">
+        <div class="bp-header">
+          <div class="bp-header-left">
+            <div class="bp-airline">Comtech Airlines</div>
+            <div class="bp-type">Boarding Pass — Economy</div>
+          </div>
+          <div class="bp-logo">✈</div>
+        </div>
+        <div class="bp-body">
+          <div class="bp-row">
+            <div class="bp-field">
+              <div class="bp-label">Passenger Name</div>
+              <div class="bp-value" id="bp-name">—</div>
+            </div>
+            <div class="bp-field">
+              <div class="bp-label">Student ID</div>
+              <div class="bp-value" id="bp-id">—</div>
+            </div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-field">
+              <div class="bp-label">Destination</div>
+              <div class="bp-value" style="font-size:0.95rem;">Around The World Dinner</div>
+            </div>
+            <div class="bp-field">
+              <div class="bp-label">Gate</div>
+              <div class="bp-value">Tanjung Demong</div>
+            </div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-field">
+              <div class="bp-label">Date</div>
+              <div class="bp-value">13 JUN 2026</div>
+            </div>
+            <div class="bp-field">
+              <div class="bp-label">Boarding Time</div>
+              <div class="bp-value">20:00</div>
+            </div>
+          </div>
+          <hr class="bp-divider"/>
+          <div class="bp-status-row">
+            <span class="bp-badge success">
+              <span class="bp-badge-dot"></span>
+              Checked In ✓
+            </span>
+            <span class="bp-badge pending">
+              <span class="bp-badge-dot"></span>
+              Lucky Draw: Pending Departure
+            </span>
+          </div>
+          <div class="bp-barcode">
+            <div class="barcode-lines" id="barcode"></div>
+            <div class="bp-barcode-text" id="bp-barcode-text">COMTECH-2026-ATW</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /container -->
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── FIREBASE CONFIG ── Replace with your own
+const firebaseConfig = {
+  apiKey: "AIzaSyA1tQiR6_3PYYZkBQ42lgWlCIQMyRxm-ag",
+  authDomain: "comtech-annual-dinner-2026.firebaseapp.com",
+  projectId: "comtech-annual-dinner-2026",
+  storageBucket: "comtech-annual-dinner-2026.firebasestorage.app",
+  messagingSenderId: "893235015584",
+  appId: "1:893235015584:web:28c65251973b93cf033ec5",
+  measurementId: "G-7JRNRGLY21"
+};
+
+let app, db;
+try {
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+} catch(e) {
+  console.warn("Firebase not configured. Running in demo mode.");
+}
+
+// Expose to global
+window._db = db;
+window._firestoreFns = { collection, doc, setDoc, getDoc, serverTimestamp };
+
+// ── CHECK IN FUNCTION ──
+window.checkIn = async function() {
+  const name = document.getElementById('fullname').value.trim();
+  const sid = document.getElementById('studentid').value.trim();
+  const errEl = document.getElementById('error-msg');
+
+  errEl.style.display = 'none';
+
+  if (!name) {
+    errEl.textContent = "✈ Please enter your name to board.";
+    errEl.style.display = 'block'; return;
+  }
+
+  document.getElementById('loading').classList.add('show');
+
+  // Generate deterministic ID from name
+  const guestId = name.toLowerCase().replace(/\s+/g,'_') + '_' + (sid || 'noId');
+
+  if (db) {
+    const { doc: docFn, getDoc: getFn, setDoc: setFn, serverTimestamp: tsF } = window._firestoreFns;
+    const docRef = docFn(window._db, 'participants', guestId);
+    const existing = await getFn(docRef);
+
+    if (existing.exists()) {
+      document.getElementById('loading').classList.remove('show');
+      errEl.textContent = "🛂 You have already checked in. Safe travels!";
+      errEl.style.display = 'block'; return;
+    }
+
+    await setFn(docRef, {
+      id: guestId, name, studentId: sid,
+      registrationTime: tsF(),
+      checkedIn: true, winnerStatus: false, prizeWon: null
+    });
+  }
+
+  document.getElementById('loading').classList.remove('show');
+  showBoardingPass(name, sid || '—', guestId);
+};
+
+function showBoardingPass(name, sid, gid) {
+  document.getElementById('registration-section').style.display = 'none';
+  document.getElementById('boarding-pass').style.display = 'block';
+  document.getElementById('bp-name').textContent = name.toUpperCase();
+  document.getElementById('bp-id').textContent = sid.toUpperCase();
+  document.getElementById('bp-barcode-text').textContent = gid.slice(0,20).toUpperCase();
+  generateBarcode();
+  launchConfetti();
+}
+
+function generateBarcode() {
+  const container = document.getElementById('barcode');
+  container.innerHTML = '';
+  const widths = [2,3,1,4,2,1,3,2,4,1,3,2,1,4,2,3,1,2,4,3,1,2,3,4,1,2];
+  widths.forEach(w => {
+    const bar = document.createElement('div');
+    bar.className = 'barcode-bar';
+    bar.style.width = w + 'px';
+    container.appendChild(bar);
+  });
+}
+</script>
+
+<script>
+// ── STARS ──
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random()*2.5+0.5;
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ── PARTICLES ──
+(function(){
+  const colors = ['#c9a227','#e8c34a','#7a1520','#a01e2a','#f0e2c0','#ffffff'];
+  const c = document.getElementById('particles');
+  for(let i=0;i<25;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    const isRect = Math.random() > 0.5;
+    p.style.cssText = `
+      left:${Math.random()*100}%;top:-10px;
+      background:${col};
+      width:${isRect?Math.random()*10+4:Math.random()*8+3}px;
+      height:${isRect?Math.random()*4+2:Math.random()*8+3}px;
+      border-radius:${isRect?'1px':'50%'};
+      --fall-d:${(Math.random()*6+4).toFixed(1)}s;
+      --fall-delay:${(Math.random()*8).toFixed(1)}s;
+      opacity:0.4;
+    `;
+    c.appendChild(p);
+  }
+})();
+
+// ── CONFETTI BURST ──
+function launchConfetti(){
+  const colors = ['#c9a227','#e8c34a','#7a1520','#f0e2c0','#ffffff'];
+  const c = document.getElementById('particles');
+  for(let i=0;i<60;i++){
+    const p = document.createElement('div');
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    const isRect = Math.random() > 0.4;
+    p.style.cssText = `
+      position:fixed;left:${Math.random()*100}%;top:-5px;z-index:999;pointer-events:none;
+      background:${col};
+      width:${isRect?Math.random()*12+5:Math.random()*8+4}px;
+      height:${isRect?Math.random()*5+2:Math.random()*8+4}px;
+      border-radius:${isRect?'2px':'50%'};
+      animation:fall ${(Math.random()*2+1.5).toFixed(1)}s ease-in forwards;
+    `;
+    c.appendChild(p);
+    setTimeout(()=>p.remove(), 4000);
+  }
+}
+window.launchConfetti = launchConfetti;
+</script>
+</body>
+</html>
